@@ -1,0 +1,218 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#1769aa">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Study বাংলা</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:16px;font-family:Arial,sans-serif;background:#f0f4ff;color:#183153}
+header{background:linear-gradient(120deg,#0755a5,#3689db);color:white;padding:24px 12px;border-radius:20px;text-align:center}
+.welcome,.content{background:white;padding:20px;border-radius:18px;margin-top:17px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:16px}
+.card{background:white;border-radius:17px;padding:17px 13px;min-height:140px;box-shadow:0 4px 14px #00000010;cursor:pointer}
+.emoji{font-size:32px}
+.card h3{margin-bottom:7px}
+.card p{color:#718096;font-size:14px}
+button,select{background:#1769c2;color:white;border:0;padding:12px 15px;border-radius:10px;font-size:15px;margin:5px 3px;cursor:pointer}
+select{width:100%;margin:8px 0}
+input{padding:12px;width:100%;border:1px solid #aaa;border-radius:9px;font-size:17px;margin:10px 0}
+.question,.trick{background:#edf4ff;padding:15px;border-radius:12px;margin:12px 0}
+.trick button{width:100%;text-align:left}
+.result{font-weight:bold;margin-top:12px}
+footer{text-align:center;color:#718096;margin:28px 0}
+</style>
+</head>
+<body>
+
+<header>
+<h1>📚 Smart Study বাংলা</h1>
+<p>LEARN • PRACTICE • GROW</p>
+</header>
+
+<div id="home">
+<div class="welcome">
+<h2>স্বাগতম! 👋</h2>
+<p>শেখো নতুন কিছু, প্রতিদিন একটু একটু করে!</p>
+</div>
+<h2>✨ Smart Features</h2>
+<div class="grid">
+<div class="card" onclick="openPage('math')">
+<div class="emoji">🧮</div><h3>Math Genius</h3><p>দ্রুত অঙ্ক শেখো</p>
+</div>
+<div class="card" onclick="openPage('english')">
+<div class="emoji">🔤</div><h3>English Smart</h3><p>ইংরেজি শেখো</p>
+</div>
+<div class="card" onclick="openPage('brain')">
+<div class="emoji">🧠</div><h3>Brain Training</h3><p>বুদ্ধির খেলা</p>
+</div>
+<div class="card" onclick="openPage('quiz')">
+<div class="emoji">🏆</div><h3>Daily Quiz</h3><p>নিজেকে যাচাই করো</p>
+</div>
+<div class="card" onclick="openPage('planner')">
+<div class="emoji">📅</div><h3>Smart Planner</h3><p>পড়ার রুটিন</p>
+</div>
+</div>
+</div>
+
+<div id="feature" class="content" hidden>
+<button onclick="goHome()">← Home</button>
+<div id="featureContent"></div>
+</div>
+
+<footer>Smart Study বাংলা • Learn Something New!</footer>
+
+<script>
+let mathLevel="easy";
+let mathScore=0;
+let currentAnswer=0;
+let timeLeft=30;
+let timer=null;
+
+const tricks=[
+["১১ দিয়ে দ্রুত গুণ","দুই অঙ্কের সংখ্যার দুই অঙ্কের মাঝে তাদের যোগফল বসাও। যোগফল ১০ বা বেশি হলে ক্যারি নিতে হবে।","২৩ × ১১","২ + ৩ = ৫। তাই উত্তর ২৫৩।"],
+["৯ দিয়ে গুণ","সংখ্যাটিকে ১০ দিয়ে গুণ করে মূল সংখ্যাটি বিয়োগ করো।","৩৬ × ৯","৩৬০ − ৩৬ = ৩২৪।"],
+["৯৯ দিয়ে গুণ","১০০ দিয়ে গুণ করে মূল সংখ্যাটি বিয়োগ করো।","২৫ × ৯৯","২৫০০ − ২৫ = ২৪৭৫।"],
+["২৫ দিয়ে গুণ","সংখ্যাটিকে ৪ দিয়ে ভাগ করে ১০০ দিয়ে গুণ করো।","১২ × ২৫","১২ ÷ ৪ = ৩। ৩ × ১০০ = ৩০০।"],
+["৫০ দিয়ে গুণ","সংখ্যাটিকে ২ দিয়ে ভাগ করে ১০০ দিয়ে গুণ করো।","১৮ × ৫০","১৮ ÷ ২ = ৯। ৯ × ১০০ = ৯০০।"],
+["৫ দিয়ে গুণ","সংখ্যাটিকে ১০ দিয়ে গুণ করে ২ দিয়ে ভাগ করো।","৪৮ × ৫","৪৮০ ÷ ২ = ২৪০।"],
+["১০১ দিয়ে গুণ","সংখ্যাটিকে ১০০ দিয়ে গুণ করে তার সঙ্গে মূল সংখ্যা যোগ করো।","৩২ × ১০১","৩২০০ + ৩২ = ৩২৩২।"],
+["১০০ দিয়ে গুণ","সংখ্যার শেষে দুটি শূন্য যোগ করো।","৪৭ × ১০০","উত্তর ৪৭০০।"],
+["দ্রুত যোগ","একটি সংখ্যাকে কাছের পূর্ণ দশকে নিয়ে যাও, পরে সমন্বয় করো।","৪৮ + ৩৭","৫০ + ৩৫ = ৮৫।"],
+["৯৯ যোগ","১০০ যোগ করে ১ বিয়োগ করো।","৬৮ + ৯৯","৬৮ + ১০০ − ১ = ১৬৭।"],
+["১০০০ থেকে বিয়োগ","সহজ কাছের সংখ্যার বিয়োগ করে সমন্বয় করো।","১০০০ − ৪৯৮","১০০০ − ৫০০ + ২ = ৫০২।"],
+["১৫-এর বর্গ","১৫-এর বর্গের উত্তর সবসময় ২৫ দিয়ে শেষ হয়। আগের অংশ পেতে ১ × ২ করো।","১৫²","১ × ২ = ২। উত্তর ২২৫।"],
+["২৫-এর বর্গ","২৫-এর বর্গে ২ × ৩ করে শেষে ২৫ বসাও।","২৫²","২ × ৩ = ৬। উত্তর ৬২৫।"],
+["৩৫-এর বর্গ","৩ × ৪ করে শেষে ২৫ বসাও।","৩৫²","৩ × ৪ = ১২। উত্তর ১২২৫।"],
+["১০৫-এর বর্গ","১০ × ১১ করে শেষে ২৫ বসাও।","১০৫²","১০ × ১১ = ১১০। উত্তর ১১০২৫।"],
+["১০ শতাংশ","সংখ্যাটিকে ১০ দিয়ে ভাগ করো।","২০০-এর ১০%","২০০ ÷ ১০ = ২০।"],
+["৫০ শতাংশ","সংখ্যাটিকে ২ দিয়ে ভাগ করো।","৮০-এর ৫০%","৮০ ÷ ২ = ৪০।"],
+["২৫ শতাংশ","সংখ্যাটিকে ৪ দিয়ে ভাগ করো।","১০০-এর ২৫%","১০০ ÷ ৪ = ২৫।"],
+["বর্গমূল","যে সংখ্যাকে নিজের সঙ্গে গুণ করলে প্রদত্ত সংখ্যা পাওয়া যায়, সেটিই বর্গমূল।","√১৪৪","১২ × ১২ = ১৪৪। তাই উত্তর ১২।"],
+["দ্রুত ভাগ","ভাজ্য ও ভাজককে একই সংখ্যা দিয়ে ভাগ করে সহজ করো।","২৪০ ÷ ১২","দুটিকে ১২ দিয়ে ভাগ করলে ২০ ÷ ১ = ২০।"]
+];
+
+function openPage(page){
+document.getElementById("home").hidden=true;
+document.getElementById("feature").hidden=false;
+const pages={
+math:`
+<h2>🧮 Math Genius</h2>
+<p>শেখো, অনুশীলন করো এবং নিজের দক্ষতা বাড়াও!</p>
+<button onclick="showTricks()">📚 Math Tricks Library</button>
+<h3>Difficulty Level</h3>
+<select id="level" onchange="changeLevel(this.value)">
+<option value="easy">Easy - সহজ</option>
+<option value="medium">Medium - মাঝারি</option>
+<option value="hard">Hard - কঠিন</option>
+</select>
+<div class="question">
+<h3>✏️ Practice Zone</h3>
+<p id="mathQuestion">অঙ্ক শুরু করো।</p>
+<input id="mathAnswer" type="number" placeholder="উত্তর লেখো">
+<button onclick="checkMath()">Check Answer</button>
+<button onclick="newQuestion()">Next Question</button>
+<p id="mathResult" class="result"></p>
+<p>⭐ Score: <span id="mathScore">0</span></p>
+</div>
+<h3>⏱️ 30 Seconds Challenge</h3>
+<button onclick="startChallenge()">Start Challenge</button>
+<p>সময়: <b id="timerText">30</b> সেকেন্ড</p>
+<p id="challengeStatus">চ্যালেঞ্জ শুরু হয়নি।</p>
+`,
+english:`<h2>🔤 English Smart</h2><p>Beautiful = সুন্দর</p><p>Brave = সাহসী</p><p>Honest = সৎ</p><p>Intelligent = বুদ্ধিমান</p>`,
+brain:`<h2>🧠 Brain Training</h2><div class="question"><p>পরের সংখ্যাটি কী?</p><h3>২, ৪, ৬, ৮, ?</h3><input id="brainAnswer" type="number" placeholder="উত্তর লেখো"><button onclick="checkBrain()">যাচাই করো</button><p id="brainResult"></p></div>`,
+quiz:`<h2>🏆 Daily Quiz</h2><p>এক সপ্তাহে কয় দিন?</p><button onclick="quizAnswer(false)">৫ দিন</button><button onclick="quizAnswer(true)">৭ দিন</button><button onclick="quizAnswer(false)">১০ দিন</button><p id="quizResult"></p>`,
+planner:`<h2>📅 Smart Planner</h2><p>আজকের পড়ার লক্ষ্য লেখো:</p><input id="goal" placeholder="যেমন: ৩০ মিনিট অঙ্ক"><button onclick="saveGoal()">লক্ষ্য সংরক্ষণ</button><p id="goalResult"></p>`
+};
+document.getElementById("featureContent").innerHTML=pages[page];
+if(page==="math"){
+mathScore=0;
+document.getElementById("mathScore").innerText=0;
+newQuestion();
+}
+}
+
+function showTricks(){
+let html=`<h2>📚 Math Tricks Library</h2><p>যেকোনো কৌশলে চাপ দিয়ে নিয়ম ও উদাহরণ দেখো।</p>`;
+tricks.forEach((t,i)=>{
+html+=`<div class="trick"><button onclick="showTrick(${i})">${i+1}. ${t[0]}</button></div>`;
+});
+document.getElementById("featureContent").innerHTML=
+`<button onclick="openPage('math')">← Math Genius</button>`+html;
+}
+
+function showTrick(i){
+let t=tricks[i];
+document.getElementById("featureContent").innerHTML=`
+<button onclick="showTricks()">← সব Tricks</button>
+<h2>📘 ${t[0]}</h2>
+<div class="question">
+<h3>নিয়ম</h3><p>${t[1]}</p>
+<h3>উদাহরণ</h3><p>${t[2]}</p>
+<h3>সমাধান</h3><p>${t[3]}</p>
+</div>
+<button onclick="showTrick(${(i+1)%tricks.length})">পরের Trick →</button>
+`;
+}
+
+function goHome(){
+stopChallenge();
+document.getElementById("feature").hidden=true;
+document.getElementById("home").hidden=false;
+}
+
+function changeLevel(value){mathLevel=value;newQuestion();}
+function randomNumber(min,max){return Math.floor(Math.random()*(max-min+1))+min;}
+
+function newQuestion(){
+let a,b,op;
+if(mathLevel==="easy"){a=randomNumber(1,20);b=randomNumber(1,20);op=randomNumber(1,2);}
+else if(mathLevel==="medium"){a=randomNumber(10,50);b=randomNumber(2,15);op=randomNumber(1,3);}
+else{a=randomNumber(20,100);b=randomNumber(2,20);op=randomNumber(1,4);}
+if(op===1){currentAnswer=a+b;document.getElementById("mathQuestion").innerText=a+" + "+b+" = ?";}
+else if(op===2){if(a<b){let t=a;a=b;b=t;}currentAnswer=a-b;document.getElementById("mathQuestion").innerText=a+" − "+b+" = ?";}
+else if(op===3){currentAnswer=a*b;document.getElementById("mathQuestion").innerText=a+" × "+b+" = ?";}
+else{currentAnswer=a;document.getElementById("mathQuestion").innerText=(a*b)+" ÷ "+b+" = ?";}
+document.getElementById("mathAnswer").value="";
+document.getElementById("mathResult").innerText="";
+}
+
+function checkMath(){
+let v=document.getElementById("mathAnswer").value;
+if(v==="")return;
+if(Number(v)===currentAnswer){mathScore++;document.getElementById("mathResult").innerText="সঠিক উত্তর! 🎉";}
+else{document.getElementById("mathResult").innerText="সঠিক উত্তর: "+currentAnswer;}
+document.getElementById("mathScore").innerText=mathScore;
+}
+
+function startChallenge(){
+stopChallenge();mathScore=0;timeLeft=30;
+document.getElementById("mathScore").innerText=0;
+document.getElementById("timerText").innerText=30;
+document.getElementById("challengeStatus").innerText="চ্যালেঞ্জ চলছে!";
+newQuestion();
+timer=setInterval(()=>{
+timeLeft--;
+document.getElementById("timerText").innerText=timeLeft;
+if(timeLeft<=0){stopChallenge();document.getElementById("challengeStatus").innerText="সময় শেষ! স্কোর: "+mathScore;}
+},1000);
+}
+function stopChallenge(){if(timer!==null){clearInterval(timer);timer=null;}}
+function checkBrain(){document.getElementById("brainResult").innerText=document.getElementById("brainAnswer").value==="10"?"একদম ঠিক! 🎉":"আবার চেষ্টা করো!";}
+function quizAnswer(correct){document.getElementById("quizResult").innerText=correct?"সঠিক উত্তর! 🏆":"ভুল হয়েছে, আবার চেষ্টা করো!";}
+function saveGoal(){let g=document.getElementById("goal").value;document.getElementById("goalResult").innerText=g?"আজকের লক্ষ্য: "+g:"আগে লক্ষ্য লেখো!";}
+</script>
+  <script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .catch((error) => console.log("Service Worker Error:", error));
+  });
+}
+  </script>
+</body>
+</html>
